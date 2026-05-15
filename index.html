@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#E85D3A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="番茄钟">
+  <title>番茄钟</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="header">
+      <h1 class="title">🍅 番茄钟</h1>
+      <button class="settings-btn" id="settingsBtn" title="设置" aria-label="设置">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="timer-container">
+      <svg class="timer-ring" id="timerRing" viewBox="0 0 280 280">
+        <circle cx="140" cy="140" r="120"
+          fill="none" stroke="var(--ring-track)"
+          stroke-width="10" stroke-linecap="round" />
+        <circle cx="140" cy="140" r="120"
+          fill="none" stroke="var(--ring-accent)"
+          stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="753.98" stroke-dashoffset="0"
+          transform="rotate(-90 140 140)"
+          class="progress-arc" id="progressArc" />
+      </svg>
+      <div class="timer-text">
+        <span class="timer-digits" id="timerDigits">25:00</span>
+        <span class="timer-label" id="timerLabel">专注工作</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="btnStart">开始</button>
+      <button class="btn btn-primary" id="btnPause" style="display:none">暂停</button>
+      <button class="btn btn-primary" id="btnResume" style="display:none">继续</button>
+      <button class="btn btn-secondary" id="btnReset" disabled>重置</button>
+    </div>
+
+    <div class="session-dots" id="sessionDots">
+      <span class="dot" data-index="0"></span>
+      <span class="dot" data-index="1"></span>
+      <span class="dot" data-index="2"></span>
+      <span class="dot" data-index="3"></span>
+    </div>
+
+    <div class="mode-tabs" id="modeTabs">
+      <button class="mode-tab active" data-mode="work">专注工作</button>
+      <button class="mode-tab" data-mode="shortBreak">短时休息</button>
+      <button class="mode-tab" data-mode="longBreak">长时休息</button>
+    </div>
+
+    <div class="stats" id="stats">
+      今日: <span id="todayCount">0</span> 🍅 | 总计: <span id="totalCount">0</span> 🍅
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="settingsModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2>设置</h2>
+        <button class="modal-close" id="modalClose" aria-label="关闭">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label class="setting-label">工作时间 <span class="setting-value" id="workDurationVal">25 分钟</span></label>
+          <input type="range" class="slider" id="workDuration" min="1" max="60" value="25" step="1">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">短休息 <span class="setting-value" id="shortBreakDurationVal">5 分钟</span></label>
+          <input type="range" class="slider" id="shortBreakDuration" min="1" max="30" value="5" step="1">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">长休息 <span class="setting-value" id="longBreakDurationVal">15 分钟</span></label>
+          <input type="range" class="slider" id="longBreakDuration" min="1" max="30" value="15" step="1">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">长休息间隔 <span class="setting-value" id="longBreakIntervalVal">4 个番茄</span></label>
+          <input type="range" class="slider" id="longBreakInterval" min="2" max="6" value="4" step="1">
+        </div>
+        <div class="setting-group setting-toggle">
+          <label class="setting-label">提示音</label>
+          <label class="toggle">
+            <input type="checkbox" id="soundEnabled" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-group setting-toggle">
+          <label class="setting-label">桌面通知</label>
+          <label class="toggle">
+            <input type="checkbox" id="notificationsEnabled" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">音量 <span class="setting-value" id="soundVolumeVal">70%</span></label>
+          <input type="range" class="slider" id="soundVolume" min="0" max="100" value="70" step="5">
+        </div>
+        <div class="setting-group setting-toggle">
+          <label class="setting-label">休息后自动开始</label>
+          <label class="toggle">
+            <input type="checkbox" id="autoStartPomodoros">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-group setting-toggle">
+          <label class="setting-label">工作后自动休息</label>
+          <label class="toggle">
+            <input type="checkbox" id="autoStartBreaks">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnResetSettings">恢复默认</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
